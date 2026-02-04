@@ -1,16 +1,15 @@
-import jwt, { JwtPayload } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
 import "dotenv/config";
 
 export const middleware = (req: any, res: any, next: any) => {
-  const authorizationHeader = req.headers.authorization;
-
+  const authHeader = req.headers.authorization;
   const secret = process.env.SECRET;
 
   if (!secret) {
     throw new Error("SECRET Key is missing");
   }
 
-  if (!authorizationHeader) {
+  if (!authHeader) {
     return res.status(401).json({
       success: false,
       data: null,
@@ -18,9 +17,9 @@ export const middleware = (req: any, res: any, next: any) => {
     });
   }
 
-  const token = authorizationHeader.split(" ")[1];
+  const parts = authHeader.split(" ");
 
-  if (!token) {
+  if (parts[0] !== "Bearer" || parts.length !== 2) {
     return res.status(401).json({
       success: false,
       data: null,
@@ -28,35 +27,22 @@ export const middleware = (req: any, res: any, next: any) => {
     });
   }
 
-  let decoded_jwt: jwt.JwtPayload;
+  const token = parts[1];
 
   try {
-    decoded_jwt = jwt.verify(token, secret) as JwtPayload;
+    const payload = jwt.verify(token, secret) as {
+      userId: string;
+      role: "client" | "freelancer";
+    };
+
+    req.user = { userId: payload.userId, role: payload.role };
+
+    next();
   } catch (error) {
-    const response = res.status(401).json({
+    return res.status(401).json({
       success: false,
       data: null,
       error: "UNAUTHORIZED",
     });
-
-    return res.status(401).json(response);
   }
-
-  const payload = decoded_jwt;
-
-  if (!payload) {
-    const response = res.status(401).json({
-      success: false,
-      data: null,
-      error: "UNAUTHORIZED",
-    });
-
-    return res.status(401).json(response);
-  }
-
-  const userId = payload.userId;
-  const role = payload.role;
-
-  req.user = { userId, role };
-  next();
 };
