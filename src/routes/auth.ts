@@ -8,6 +8,7 @@ const authRouter = Router();
 const secretOrPrivateKey = process.env.SECRET;
 const salt = 10;
 
+// 1.
 authRouter.post("/signup", async (req, res) => {
   const body = req.body;
   const { name, email, password, role, bio, skills, hourlyRate } = body;
@@ -59,6 +60,7 @@ authRouter.post("/signup", async (req, res) => {
   return res.status(201).json(response);
 });
 
+// 2.
 authRouter.post("/login", async (req, res) => {
   const body = req.body;
   const { email, password } = body;
