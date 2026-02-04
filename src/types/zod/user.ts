@@ -1,4 +1,4 @@
-import * as z from "zod";
+import z from "zod";
 
 export const SignUpUser = z.object({
   name: z.string(),
