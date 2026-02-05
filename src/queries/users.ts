@@ -32,3 +32,19 @@ export async function getUser(email: string, password: string) {
 
   return result.rows[0];
 }
+
+export async function getUserById(userId: string) {
+  const query = "SELECT * FROM users WHERE id = $1";
+
+  const result = await pool.query(query, [userId]);
+
+  return result.rows[0];
+}
+
+export async function getUserNameById(userId: string) {
+  const query = "SELECT * FROM users WHERE id = $1";
+
+  const result = await pool.query(query, [userId]);
+
+  return result.rows[0].name;
+}

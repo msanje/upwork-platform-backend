@@ -1,4 +1,5 @@
 import { pool } from "../db";
+import { ProjectFromDB } from "../db/types/project.db";
 
 export const createProject = async (
   clientId: string,
@@ -25,4 +26,34 @@ export const createProject = async (
   ]);
 
   return result.rows[0];
+};
+
+export const getProjects = async (
+  category: string | undefined,
+  minBudget: number | undefined,
+  maxBudget: number | undefined,
+  status: "open" | "in_progress" | "completed" | "cancelled" | undefined,
+  skills: string[] | undefined,
+) => {
+  const query = "SELECT * FROM projects";
+
+  const result = await pool.query(query);
+
+  const allProjects: ProjectFromDB[] = result.rows;
+
+  const projects = allProjects.filter(
+    (proj) =>
+      (category == undefined || proj.category) &&
+      (minBudget == undefined ||
+        maxBudget == undefined ||
+        (!Number.isNaN(Number(proj.budget_min)) &&
+          Number(proj.budget_min) <= maxBudget) ||
+        (!Number.isNaN(Number(proj.budget_max)) &&
+          Number(proj.budget_max) >= minBudget)) &&
+      (skills == undefined ||
+        skills.map((skill) => proj.required_skills.includes(skill)),
+      status == undefined || proj.status == status),
+  );
+
+  return projects;
 };

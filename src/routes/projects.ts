@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { ProjectSchema } from "../types/zod/projects";
-import { createProject } from "../queries/projects";
+import { createProject, getProjects } from "../queries/projects";
 import { middleware } from "../middleware/auth";
+import { getUserById } from "../queries/users";
 
 const projectsRouter = Router();
 
@@ -21,8 +22,6 @@ projectsRouter.post("/", async (req, res) => {
   const { userId, role } = req.user;
 
   if (budgetMin > budgetMax) {
-    console.log("three");
-
     return res.status(400).json({
       success: false,
       data: null,
@@ -51,8 +50,6 @@ projectsRouter.post("/", async (req, res) => {
   try {
     ProjectSchema.parse(project);
   } catch (error) {
-    console.log("two");
-
     return res.status(400).json({
       success: false,
       data: null,
@@ -73,17 +70,12 @@ projectsRouter.post("/", async (req, res) => {
       requiredSkills,
     );
   } catch (error) {
-    console.log("one");
-    console.log("error: ", error);
-
     return res.status(400).json({
       success: false,
       data: null,
       error: "INVALID_REQUEST",
     });
   }
-
-  console.log("result.requiredSkills");
 
   const response = {
     success: true,
@@ -103,6 +95,74 @@ projectsRouter.post("/", async (req, res) => {
   };
 
   return res.status(201).json(response);
+});
+
+// 5.
+// AT_HERE:
+// ADD this route tests after complete proposals
+projectsRouter.get("/", async (req, res) => {
+  const { userId } = req.user;
+  const raw = req.query;
+
+  const query: ProjectQuery = {
+    ...(typeof raw.category === "string" ? { category: raw.category } : {}),
+
+    ...(typeof raw.minBudget === "string" &&
+    !Number.isNaN(Number(raw.minBudget))
+      ? { minBudget: Number(raw.minBudget) }
+      : {}),
+
+    ...(typeof raw.maxBudget === "string" &&
+    !Number.isNaN(Number(raw.maxBudget))
+      ? { maxBudget: Number(raw.maxBudget) }
+      : {}),
+
+    ...(raw.status === "open" ||
+    raw.status === "in_progress" ||
+    raw.status === "completed" ||
+    raw.status === "cancelled"
+      ? { status: raw.status }
+      : {}),
+
+    ...(typeof raw.skills === "string"
+      ? {
+          skills: raw.skills
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+        }
+      : {}),
+  };
+
+  try {
+    getUserById(userId);
+  } catch (error) {
+    return res.status(401).json({
+      success: false,
+      data: null,
+      error: "UNAUTHORIZED",
+    });
+  }
+
+  const projects = await getProjects(
+    query.category,
+    query.minBudget,
+    query.maxBudget,
+    query.status,
+    query.skills,
+  );
+
+  // TODO: Add these two to the data
+  // proposalCount = total number of proposals submitted for this project
+  // clientName = name for users table
+
+  const response = {
+    success: true,
+    data: projects,
+    error: null,
+  };
+
+  return res.status(200).json(response);
 });
 
 export default projectsRouter;
