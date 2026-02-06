@@ -48,3 +48,11 @@ export async function getUserNameById(userId: string) {
 
   return result.rows[0].name;
 }
+
+export async function getFreelancerSkills(userId: string) {
+  const query = "SELECT * FROM users WHERE id = $1";
+
+  const result = await pool.query(query, [userId]);
+
+  return result.rows[0].skills;
+}

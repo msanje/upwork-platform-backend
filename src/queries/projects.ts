@@ -57,3 +57,11 @@ export const getProjects = async (
 
   return projects;
 };
+
+export const getProjectByProjectId = async (projectId: string) => {
+  const query = "SELECT * FROM projects WHERE id = $1";
+
+  const result = await pool.query(query, [projectId]);
+
+  return result.rows[0];
+};
