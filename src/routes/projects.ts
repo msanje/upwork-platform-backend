@@ -105,7 +105,7 @@ projectsRouter.post("/", async (req, res) => {
 });
 
 // 5.
-// AT_HERE:
+// TODO:
 // ADD this route tests after complete proposals
 projectsRouter.get("/", async (req, res) => {
   const { userId } = req.user;
@@ -180,21 +180,6 @@ projectsRouter.post("/:projectId/proposals", async (req, res) => {
 
   const body = req.body;
   const { coverLetter, proposedPrice, estimatedDuration } = body;
-
-  console.log("***************");
-  console.log(
-    "project: ",
-    projectId,
-    "userId: ",
-    userId,
-    "coverLetter: ",
-    coverLetter,
-    "proposedPrice: ",
-    proposedPrice,
-    "estimatedDuration: ",
-    estimatedDuration,
-  );
-  console.log("***************");
 
   if (role !== "freelancer") {
     return res.status(403).json({
@@ -291,7 +276,6 @@ projectsRouter.get("/:projectId/proposals", async (req, res) => {
 
   let proposals: ProposalFromDB[];
 
-  // AT_HERE: update key for proposals data
   try {
     proposals = await getProposalsByProjectId(projectId);
   } catch (error) {

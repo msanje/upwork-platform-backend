@@ -18,3 +18,10 @@ type Project = {
   status: string;
   required_skills: string[];
 };
+
+type Milestone = {
+  title: string;
+  description: string;
+  amount: number;
+  dueDate: string;
+};

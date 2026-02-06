@@ -53,6 +53,6 @@ describe("Test projects routes", () => {
     });
   });
 
-  // AT_HERE: Test
+  // TODO: Test
   // describe("Test GET /api/projects", () => {});
 });
