@@ -1,6 +1,5 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { request } from "../setup";
-import { clearDatabase } from "../../src/helpers/db/clearDatabase";
 
 const signUpFreelancer = async (freelancerData: Freelancer) => {
   const result = await request.post("/api/auth/signup").send(freelancerData);
@@ -77,7 +76,7 @@ describe("Test projects routes", () => {
       const newFreelancerData = {
         name: "freelancer",
         email: "freelancer@test.com",
-        password: "password333",
+        password: "password123",
         role: "freelancer",
       };
 
@@ -95,7 +94,7 @@ describe("Test projects routes", () => {
 
       const freelancerData = {
         email: "freelancer@test.com",
-        password: "password333",
+        password: "password123",
       };
 
       const result_two = await loginFreelancer(freelancerData);
@@ -256,8 +255,4 @@ describe("Test projects routes", () => {
       expect(res_client.body.data[0].id).toEqual(proposalResponse.body.data.id);
     });
   });
-});
-
-afterAll(async () => {
-  await clearDatabase();
 });

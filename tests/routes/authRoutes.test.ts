@@ -1,13 +1,12 @@
-import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { request } from "../setup";
-import { clearDatabase } from "../../src/helpers/db/clearDatabase";
 
 describe("Test auth routes", () => {
   describe("Test /api/auth/signup", () => {
     it("returns message on successful user creation", async () => {
       const newUserData = {
-        name: "testor",
-        email: "test@test.com",
+        name: "client",
+        email: "client@test.com",
         password: "password123",
         role: "client",
       };
@@ -22,8 +21,8 @@ describe("Test auth routes", () => {
   describe("Test /api/auth/login", () => {
     beforeEach(async () => {
       const newUserData = {
-        name: "testor",
-        email: "test@test.com",
+        name: "freelancer",
+        email: "freelancer@test.com",
         password: "password123",
       };
       await request.post("/api/auth/signup").send(newUserData);
@@ -31,7 +30,7 @@ describe("Test auth routes", () => {
 
     it("returns message on successful login", async () => {
       const userData = {
-        email: "test@test.com",
+        email: "freelancer@test.com",
         password: "password123",
       };
 
