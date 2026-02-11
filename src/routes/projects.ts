@@ -281,8 +281,6 @@ projectsRouter.post("/:projectId/proposals", async (req, res) => {
 });
 
 // 7.
-// TODO: Add Tests.
-// AT_HERE:
 projectsRouter.get("/:projectId/proposals", async (req, res) => {
   const { userId, role } = req.user;
   const { projectId } = req.params;

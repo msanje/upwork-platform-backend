@@ -1,36 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { request } from "../setup";
-
-const signUpFreelancer = async (freelancerData: Freelancer) => {
-  const result = await request.post("/api/auth/signup").send(freelancerData);
-
-  return result;
-};
-
-const signUpClient = async (clientData: Client) => {
-  const result = await request.post("/api/auth/signup").send(clientData);
-
-  return result;
-};
-
-const loginFreelancer = async (freelancerData: UserLogin) => {
-  const res = await request.post("/api/auth/login").send(freelancerData);
-
-  // STATE: I am evaluating why res.body is returning empty object
-  const user = res.body.data.user;
-  const token = res.body.data.token;
-
-  return { user, token };
-};
-
-const loginClient = async (clientData: UserLogin) => {
-  const res = await request.post("/api/auth/login").send(clientData);
-
-  const user = res.body.data.user;
-  const token = res.body.data.token;
-
-  return { user, token };
-};
+import { auth } from "../auth";
 
 const postProject = async (projectData: ProjectData, token: string) => {
   const res = await request
@@ -55,59 +25,16 @@ const postProposal = async (
 };
 
 describe("Test projects routes", () => {
-  let JWT_TOKEN_CLIENT: string;
-  let JWT_TOKEN_FREELANCER: string;
-
-  let clientUser: Client;
-  let freelancerUser: Freelancer;
-
-  // Create Signup and Login both freelancer and client
-  const auth = () => {
+  describe.only("Test POST /api/projects", () => {
+    let ctx: AuthContext;
     beforeEach(async () => {
-      const newClientData = {
-        name: "client",
-        email: "client@test.com",
-        password: "password123",
-        role: "client",
-      };
-
-      await signUpClient(newClientData);
-
-      const newFreelancerData = {
-        name: "freelancer",
-        email: "freelancer@test.com",
-        password: "password123",
-        role: "freelancer",
-      };
-
-      await signUpFreelancer(newFreelancerData);
-
-      const clientData = {
-        email: "client@test.com",
-        password: "password123",
-      };
-
-      const result_one = await loginClient(clientData);
-
-      clientUser = result_one.user;
-      JWT_TOKEN_CLIENT = result_one.token;
-
-      const freelancerData = {
-        email: "freelancer@test.com",
-        password: "password123",
-      };
-
-      const result_two = await loginFreelancer(freelancerData);
-
-      freelancerUser = result_two.user;
-      JWT_TOKEN_FREELANCER = result_two.token;
+      ctx = await auth();
     });
-  };
-
-  describe("Test POST /api/projects", () => {
-    auth();
 
     it("returns message on successful project creation", async () => {
+      const JWT_TOKEN_CLIENT: string = ctx.client!.token;
+      const JWT_TOKEN_FREELANCER: string = ctx.freelancer!.token;
+
       const projectData = {
         title: "E-commerce Website Development",
         description:
@@ -129,9 +56,19 @@ describe("Test projects routes", () => {
   });
 
   describe("Test GET /api/projects", () => {
-    auth();
+    let ctx: AuthContext;
+    beforeEach(async () => {
+      ctx = await auth();
+    });
+
+    beforeEach(() => {
+      expect(ctx.client).not.toBeNull();
+      expect(ctx.freelancer).not.toBeNull();
+    });
 
     beforeEach(async () => {
+      const JWT_TOKEN_CLIENT: string = ctx.client!.token;
+
       let project: ProjectData;
       const projectData = {
         title: "E-commerce Website Development",
@@ -152,6 +89,8 @@ describe("Test projects routes", () => {
     });
 
     it("returns message on successful project fetch", async () => {
+      const JWT_TOKEN_CLIENT: string = ctx.client!.token;
+
       const res = await request
         .get("/api/projects")
         .set("Authorization", `Bearer ${JWT_TOKEN_CLIENT}`);
@@ -162,9 +101,20 @@ describe("Test projects routes", () => {
   });
 
   describe("Test POST /api/projects/:projectId/proposals (freelancers Only)", () => {
-    auth();
+    let ctx: AuthContext;
+    beforeEach(async () => {
+      ctx = await auth();
+    });
+
+    beforeEach(() => {
+      expect(ctx.client).not.toBeNull();
+      expect(ctx.freelancer).not.toBeNull();
+    });
+
     let projectId: string;
     beforeEach(async () => {
+      const JWT_TOKEN_CLIENT: string = ctx.client!.token;
+
       const projectData = {
         title: "E-commerce Website Development",
         description:
@@ -182,6 +132,8 @@ describe("Test projects routes", () => {
     });
 
     it("returns message on successful proposal creation", async () => {
+      const JWT_TOKEN_FREELANCER: string = ctx.freelancer!.token;
+
       const proposal = {
         coverLetter:
           "I have 5 years of experience building e-commerce platforms...",
@@ -202,7 +154,10 @@ describe("Test projects routes", () => {
   });
 
   describe("Test GET /api/projects/:projectId/proposals (clients Only - Own Projects)", () => {
-    auth();
+    let ctx: AuthContext;
+    beforeEach(async () => {
+      ctx = await auth();
+    });
 
     let projectId: string;
     let proposal: Proposal;
@@ -210,6 +165,9 @@ describe("Test projects routes", () => {
     let projectData: ProjectData;
 
     beforeEach(async () => {
+      const JWT_TOKEN_CLIENT: string = ctx.client!.token;
+      const JWT_TOKEN_FREELANCER: string = ctx.freelancer!.token;
+
       projectData = {
         title: "E-commerce Website Development",
         description:
@@ -240,6 +198,9 @@ describe("Test projects routes", () => {
     });
 
     it("returns message on successful proposal fetch for specific project", async () => {
+      const JWT_TOKEN_CLIENT: string = ctx.client!.token;
+      const JWT_TOKEN_FREELANCER: string = ctx.freelancer!.token;
+
       const res_client = await request
         .get(`/api/projects/${projectId}/proposals`)
         .set("Authorization", `Bearer ${JWT_TOKEN_CLIENT}`);

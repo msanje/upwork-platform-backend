@@ -1,3 +1,8 @@
+type AuthContext = {
+  client: { user: Client; token: string } | null;
+  freelancer: { user: Freelancer; token: string } | null;
+};
+
 type Client = {
   name: string;
   email: string;
