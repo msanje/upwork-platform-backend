@@ -46,7 +46,9 @@ export async function getUserNameById(userId: string) {
 
   const result = await pool.query(query, [userId]);
 
-  return result.rows[0].name;
+  const userName = result.rows[0].name;
+
+  return userName;
 }
 
 export async function getFreelancerSkills(userId: string) {

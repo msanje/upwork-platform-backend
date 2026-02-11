@@ -1,12 +1,24 @@
-export type MilestonesFromDB = {
-  id: string;
-  contract_id: string;
-  title: string;
-  description: string;
-  amount: string;
-  due_date: string;
-  order_index: number;
-  status: "pending" | "submitted" | "approved" | "rejected";
-  submitted_at: string;
-  approved_at: string;
-};
+import { Router } from "express";
+import { middleware } from "../middleware/auth";
+
+const milestonesRouter = Router();
+milestonesRouter.use(middleware);
+
+// STATE: Evaluating available starting points to choose the one that best advances the current goal.
+
+// AT_HERE:
+
+milestonesRouter.put("/:milestoneId/submit", (req, res) => {
+  const { userId, role } = req.user;
+
+  if (role !== "freelancer") {
+    return res.status(400).json({
+      success: false,
+      data: null,
+      error: "FORBIDDEN",
+    });
+  }
+
+  // NOTE: Milestones must be completed sequentially (order_index)
+});
+export default milestonesRouter;

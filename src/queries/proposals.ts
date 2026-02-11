@@ -1,7 +1,6 @@
 import { pool } from "../db";
+import { MilestonesFromDB } from "../db/types/milestone.db";
 import { ProposalFromDB } from "../db/types/proposal.db";
-import { ContractFromDB } from "../routes/contracts";
-import { MilestonesFromDB } from "../routes/milestones";
 import { createContract } from "./contract";
 import { createMilestones } from "./milestone";
 

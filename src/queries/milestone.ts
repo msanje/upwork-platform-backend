@@ -1,5 +1,5 @@
 import { pool } from "../db";
-import { MilestonesFromDB } from "../routes/milestones";
+import { MilestonesFromDB } from "../db/types/milestone.db";
 
 export const createMilestones = async (
   contractId: string,

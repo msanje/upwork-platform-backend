@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { request } from "../setup";
+import { clearDatabase } from "../../src/helpers/db/clearDatabase";
 
 describe("Test services route", () => {
   let JWT_TOKEN: string;
@@ -17,7 +18,7 @@ describe("Test services route", () => {
       password: "password123",
       role: "freelancer",
     };
-    const res = await request.post("/api/auth/signup").send(newUserData);
+    await request.post("/api/auth/signup").send(newUserData);
 
     const userData = {
       email: "test_two@test.com",

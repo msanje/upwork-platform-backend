@@ -3,6 +3,8 @@ import authRouter from "./routes/auth";
 import servicesRouter from "./routes/services";
 import projectsRouter from "./routes/projects";
 import proposalsRouter from "./routes/proposals";
+import contractsRouter from "./routes/contracts";
+import milestonesRouter from "./routes/milestones";
 
 export const app = express();
 
@@ -12,3 +14,5 @@ app.use("/api/auth", authRouter);
 app.use("/api/services", servicesRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/proposals", proposalsRouter);
+app.use("/api/contracts", contractsRouter);
+app.use("/api/milestones", milestonesRouter);

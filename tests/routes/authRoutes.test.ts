@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { request } from "../setup";
+import { clearDatabase } from "../../src/helpers/db/clearDatabase";
 
 describe("Test auth routes", () => {
   describe("Test /api/auth/signup", () => {
@@ -25,7 +26,7 @@ describe("Test auth routes", () => {
         email: "test@test.com",
         password: "password123",
       };
-      const res = await request.post("/api/auth/signup").send(newUserData);
+      await request.post("/api/auth/signup").send(newUserData);
     });
 
     it("returns message on successful login", async () => {

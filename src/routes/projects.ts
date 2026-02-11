@@ -4,9 +4,14 @@ import {
   createProject,
   getProjectByProjectId,
   getProjects,
+  getTotalProposalCountByProjectId,
 } from "../queries/projects";
 import { middleware } from "../middleware/auth";
-import { getFreelancerSkills, getUserById } from "../queries/users";
+import {
+  getFreelancerSkills,
+  getUserById,
+  getUserNameById,
+} from "../queries/users";
 import { createProposal, getProposalsByProjectId } from "../queries/proposals";
 import { ProposalFromDB } from "../db/types/proposal.db";
 import { UserFromDB } from "../db/types/user.db";
@@ -105,8 +110,6 @@ projectsRouter.post("/", async (req, res) => {
 });
 
 // 5.
-// TODO:
-// ADD this route tests after complete proposals
 projectsRouter.get("/", async (req, res) => {
   const { userId } = req.user;
   const raw = req.query;
@@ -142,7 +145,7 @@ projectsRouter.get("/", async (req, res) => {
   };
 
   try {
-    getUserById(userId);
+    await getUserById(userId);
   } catch (error) {
     return res.status(401).json({
       success: false,
@@ -159,13 +162,38 @@ projectsRouter.get("/", async (req, res) => {
     query.skills,
   );
 
-  // TODO: Add these two to the data
-  // proposalCount = total number of proposals submitted for this project
-  // clientName = name for users table
+  let newProjects;
+
+  try {
+    newProjects = await Promise.all(
+      projects.map(async (project) => ({
+        id: project.id,
+        clientId: project.client_id,
+        clientName: (await getUserNameById(project.client_id)) ?? "Unknown",
+        title: project.title,
+        description: project.description,
+        category: project.category,
+        budgetMin: project.budget_min,
+        budgetMax: project.budget_max,
+        deadline: project.deadline,
+        status: project.status,
+        requiredSkills: project.required_skills,
+        createdAt: project.created_at,
+        proposalCount:
+          (await getTotalProposalCountByProjectId(project.id)) ?? 0,
+      })),
+    );
+  } catch (error) {
+    return res.status(400).json({
+      success: false,
+      data: null,
+      error: "INVALID_REQUEST",
+    });
+  }
 
   const response = {
     success: true,
-    data: projects,
+    data: newProjects,
     error: null,
   };
 
@@ -173,7 +201,6 @@ projectsRouter.get("/", async (req, res) => {
 });
 
 // 6
-// TODO: Add Tests.
 projectsRouter.post("/:projectId/proposals", async (req, res) => {
   const { userId, role } = req.user;
   const { projectId } = req.params;
@@ -233,18 +260,20 @@ projectsRouter.post("/:projectId/proposals", async (req, res) => {
     });
   }
 
+  const data = {
+    id: proposal.id,
+    projectId: proposal.project_id,
+    freelancerId: proposal.freelancer_id,
+    coverLetter: proposal.cover_letter,
+    proposedPrice: proposal.proposed_price,
+    estimatedDuration: proposal.estimated_duration,
+    status: proposal.status,
+    submittedAt: proposal.submitted_at,
+  };
+
   const response = {
     success: true,
-    data: {
-      id: proposal.id,
-      projectId: proposal.project_id,
-      freelancerId: proposal.freelancer_id,
-      coverLetter: proposal.cover_letter,
-      proposedPrice: proposal.proposed_price,
-      estimatedDuration: proposal.estimated_duration,
-      status: proposal.status,
-      submittedAt: proposal.submitted_at,
-    },
+    data: data,
     error: null,
   };
 
@@ -252,6 +281,8 @@ projectsRouter.post("/:projectId/proposals", async (req, res) => {
 });
 
 // 7.
+// TODO: Add Tests.
+// AT_HERE:
 projectsRouter.get("/:projectId/proposals", async (req, res) => {
   const { userId, role } = req.user;
   const { projectId } = req.params;

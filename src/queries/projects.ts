@@ -65,3 +65,10 @@ export const getProjectByProjectId = async (projectId: string) => {
 
   return result.rows[0];
 };
+
+export const getTotalProposalCountByProjectId = async (projectId: string) => {
+  const query = "SELECT COUNT(*) FROM proposals WHERE project_id = $1";
+  const result = await pool.query(query, [projectId]);
+
+  return Number(result.rows[0]?.count ?? 0);
+};

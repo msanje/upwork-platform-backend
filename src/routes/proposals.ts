@@ -4,8 +4,8 @@ import { acceptProposal, getProposalByProposalId } from "../queries/proposals";
 import { Milestones } from "../types/zod/milestones";
 import z from "zod";
 import { ProposalFromDB } from "../db/types/proposal.db";
-import { ContractFromDB } from "./contracts";
-import { MilestonesFromDB } from "./milestones";
+import { ContractFromDB } from "../db/types/contracts.db";
+import { MilestonesFromDB } from "../db/types/milestone.db";
 
 const proposalsRouter = Router();
 proposalsRouter.use(middleware);
