@@ -25,6 +25,14 @@ proposalsRouter.put("/:proposalId/accept", async (req, res) => {
     });
   }
 
+  if (!milestones) {
+    return res.status(400).json({
+      success: false,
+      data: null,
+      error: "INVALID_REQUEST",
+    });
+  }
+
   try {
     Milestones.parse(milestones);
   } catch (error) {

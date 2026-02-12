@@ -1,31 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { request } from "../setup";
 import { auth } from "../auth";
-
-const postProject = async (projectData: ProjectData, token: string) => {
-  const res = await request
-    .post("/api/projects")
-    .send(projectData)
-    .set("Authorization", `Bearer ${token}`);
-
-  return res;
-};
-
-const postProposal = async (
-  proposal: Proposal,
-  projectId: string,
-  token: string,
-) => {
-  const res = await request
-    .post(`/api/projects/${projectId}/proposals`)
-    .send(proposal)
-    .set("Authorization", `Bearer ${token}`);
-
-  return res;
-};
+import { postProject, postProposal } from "../helpers/utils";
 
 describe("Test projects routes", () => {
-  describe.only("Test POST /api/projects", () => {
+  describe("Test POST /api/projects", () => {
     let ctx: AuthContext;
     beforeEach(async () => {
       ctx = await auth();
