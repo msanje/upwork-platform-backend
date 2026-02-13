@@ -32,8 +32,6 @@ export const getContractsByUserId = async (
   queryStatus: string | undefined,
   queryRole: string | undefined,
 ) => {
-  // NOTE: We should not be getting all the contracts in general.
-  // But we are still keeping it.
   const queries = [
     "SELECT * FROM contracts WHERE freelancer_id = $1 AND status = $2",
     "SELECT * FROM contracts WHERE client_id = $1 AND status = $2",
@@ -82,4 +80,26 @@ export const getContractsByUserId = async (
   const contracts: ContractFromDB[] = result.rows;
 
   return contracts;
+};
+
+export const updateContractByContractId = async (contractId: string) => {
+  const query =
+    "UPDATE contracts SET status = $1, completed_at = $2 WHERE id = $3 RETURNING *";
+
+  const completed_at = new Date().toISOString();
+  const result = await pool.query(query, [
+    "completed",
+    completed_at,
+    contractId,
+  ]);
+
+  return result.rows[0];
+};
+
+export const getContractByContractId = async (contractId: string) => {
+  const query = "SELECT * FROM contracts WHERE id = $1";
+
+  const result = await pool.query(query, [contractId]);
+
+  return result.rows[0];
 };

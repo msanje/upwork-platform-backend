@@ -5,15 +5,16 @@ import { ContractFromDB } from "../db/types/contracts.db";
 import { getUserNameById } from "../queries/users";
 import {
   getProjectByProjectId,
+  getProjectTitleByProjectId,
   getTotalProposalCountByProjectId,
 } from "../queries/projects";
+import { getMilestones } from "../queries/milestone";
 
 const contractsRouter = Router();
 
 contractsRouter.use(middleware);
 
 // 9.
-// INCOMPLETE:
 contractsRouter.get("/", async (req, res) => {
   const { userId, role } = req.user;
   const raw = req.query;
@@ -34,6 +35,7 @@ contractsRouter.get("/", async (req, res) => {
   }
 
   // Get all the projects of all the contracts.
+  // Q: Is this needed?
   const projects = await Promise.all(
     (
       await Promise.all(
@@ -55,13 +57,31 @@ contractsRouter.get("/", async (req, res) => {
     })),
   );
 
-  // TODO: Send projects with proper format
+  const milestones = await getMilestones();
+
+  const current_milestone = milestones
+    .filter((milestone) => milestone.status !== "approved")
+    .map((milestone) => ({
+      id: milestone.id,
+      title: milestone.title,
+      status: milestone.status,
+      dueDate: milestone.due_date,
+    }))[0];
+
   const data = await Promise.all(
     contracts.map(async (contract) => ({
       id: contract.id,
+      projectId: contract.project_id,
+      projectTitle: await getProjectTitleByProjectId(contract.project_id),
+      freelancerId: contract.freelancer_id,
+      freelancerName: await getUserNameById(contract.freelancer_id),
       clientId: contract.client_id,
       clientName: await getUserNameById(contract.client_id),
-      projects,
+      totalAmount: contract.total_amount,
+      status: contract.status,
+      startedAt: contract.started_at,
+      completedAt: contract.completed_at,
+      currentMilestone: current_milestone,
     })),
   );
 

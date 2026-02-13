@@ -25,3 +25,54 @@ export const createMilestones = async (
 
   return milestone;
 };
+
+export const getMilestones = async () => {
+  const query = "SELECT * FROM milestones";
+
+  const result = await pool.query(query);
+
+  return result.rows;
+};
+
+export const getMilestonesByContractId = async (contractId: string) => {
+  const query = "SELECT * FROM milestones WHERE contract_id = $1";
+
+  const result = await pool.query(query, [contractId]);
+
+  return result.rows;
+};
+
+export const getMilestoneByid = async (milestoneId: string) => {
+  const query = "SELECT * FROM milestones WHERE id = $1";
+  const result = await pool.query(query, [milestoneId]);
+
+  return result.rows[0];
+};
+
+export const submitMilestone = async (milestoneId: string) => {
+  const query =
+    "UPDATE milestones SET status = $1, submitted_at = $2 WHERE id = $3 RETURNING *";
+
+  const submitted_at = new Date().toISOString();
+  const result = await pool.query(query, [
+    "submitted",
+    submitted_at,
+    milestoneId,
+  ]);
+
+  return result.rows[0];
+};
+
+export const approveMilestone = async (milestoneId: string) => {
+  const query =
+    "UPDATE milestones SET status = $1, approved_at = $2 WHERE id = $3 RETURNING *";
+
+  const approved_at = new Date().toISOString();
+  const result = await pool.query(query, [
+    "approved",
+    approved_at,
+    milestoneId,
+  ]);
+
+  return result.rows[0];
+};

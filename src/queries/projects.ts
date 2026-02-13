@@ -72,3 +72,21 @@ export const getTotalProposalCountByProjectId = async (projectId: string) => {
 
   return Number(result.rows[0]?.count ?? 0);
 };
+
+export const getProjectTitleByProjectId = async (projectId: string) => {
+  const query = "SELECT * FROM projects WHERE id = $1";
+
+  const result = await pool.query(query, [projectId]);
+
+  const projectTitle = result.rows[0].title;
+
+  return projectTitle;
+};
+
+export const updateProjectByProjectId = async (projectId: string) => {
+  const query = "UPDATE projects SET status = $1 WHERE id = $2 RETURNING *";
+
+  const result = await pool.query(query, ["completed", projectId]);
+
+  return result.rows[0];
+};

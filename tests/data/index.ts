@@ -20,3 +20,19 @@ export const milestones = {
     },
   ],
 };
+
+export const projectData = {
+  title: "E-commerce Website Development",
+  description: "Need a modern e-commerce platform with payment integration",
+  category: "Web Development",
+  budgetMin: 80000,
+  budgetMax: 150000,
+  deadline: "2026-03-15",
+  requiredSkills: ["React", "Node.js", "MongoDB", "Payment Gateway"], // or []
+};
+
+export const proposal = {
+  coverLetter: "I have 5 years of experience building e-commerce platforms...",
+  proposedPrice: 120000,
+  estimatedDuration: 30,
+};

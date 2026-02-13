@@ -70,7 +70,7 @@ export const acceptProposal = async (
           milestone.description,
           milestone.amount,
           milestone.dueDate,
-          index,
+          index + 1,
         );
 
         resultMilestones.push(result);
